@@ -2,6 +2,7 @@ import json
 import os
 import requests
 import tkinter as tk
+from tkinter import filedialog
 from pyvis.network import Network
 from PIL import Image, ImageDraw
 from io import BytesIO
@@ -58,7 +59,6 @@ def make_circular(image_url):
 
 # Create a Pyvis network
 net = Network(
-    notebook=False,
     height="750px",
     width="100%",
     bgcolor="#222222",
@@ -86,31 +86,17 @@ for friend_id, friend_info in friends.items():
         label=label,
         shape="circularImage",
         image=circular_avatar,
-        title=f"Mutual servers: {mutual_count}",
+        title=f"Mutual friends: {mutual_count}",
         size=mutual_count * 5 + 10,
     )
 
 # Add edges (connections between friends who share servers)
-server_to_friends = {}
 for friend_id, friend_info in friends.items():
-    for server_id in friend_info["mutual"]:
-        if server_id not in server_to_friends:
-            server_to_friends[server_id] = []
-        server_to_friends[server_id].append(friend_id)
-
-for server_id, friend_list in server_to_friends.items():
-    for i in range(len(friend_list)):
-        for j in range(i + 1, len(friend_list)):
-            friend_a = friend_list[i]
-            friend_b = friend_list[j]
-            shared_servers = set(friends[friend_a]["mutual"]) & set(friends[friend_b]["mutual"])
-            if shared_servers:
-                net.add_edge(
-                    friend_a,
-                    friend_b,
-                    value=len(shared_servers),
-                    title=f"Shared servers: {len(shared_servers)}",
-                )
+    for mutual_id in friend_info["mutual"]:
+        net.add_edge(
+            friend_id,
+            mutual_id
+        )
 
 # Customize physics
 net.set_options("""
@@ -129,5 +115,5 @@ net.set_options("""
 """)
 
 # Save and show
-net.show("discord_friends_network.html", notebook=False)
+net.show("discord_friends_network.html")
 print("Graph saved as 'discord_friends_network.html'. Open it in a browser.")
